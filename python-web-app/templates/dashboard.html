@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Students | Student Management{% endblock %}
+{% block content %}
+<style>
+  .quick-forms { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
+  .quick-form { background:#f8faff; border:1px solid #e6eaf0; border-radius:8px; padding:14px; }
+  .quick-form h3 { margin:0 0 10px; font-size:15px; }
+  .quick-form .field { margin:0 0 9px; }
+  .quick-form input, .quick-form select { padding:8px 9px; }
+  @media(max-width:700px) { .quick-forms { grid-template-columns:1fr; } }
+</style>
+<div class="top">
+  <div><h1>Students</h1><p>Manage student records, attendance, and marks.</p></div>
+  <a class="button" href="{{ url_for('add_student') }}">+ Add student</a>
+</div>
+<section class="card">
+  <div class="section-head">
+    <div><h2>Student directory</h2><p>Search by name, roll number, branch, semester, or class.</p></div>
+    <form class="search" method="get" action="{{ url_for('dashboard') }}">
+      <input name="q" value="{{ query }}" placeholder="Search students..." aria-label="Search students">
+      <button class="button secondary" type="submit">Search</button>
+      {% if query %}<a class="button secondary" href="{{ url_for('dashboard') }}">Clear</a>{% endif %}
+    </form>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Name</th><th>Roll no.</th><th>Branch</th><th>Semester</th><th>Email</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for student in students %}
+        <tr>
+          <td><a href="{{ url_for('student_detail', student_id=student.id) }}">{{ student.name }}</a></td>
+          <td>{{ student.roll_no }}</td><td>{{ student.branch or '—' }}</td><td>{{ student.semester or '—' }}</td><td>{{ student.email or '—' }}</td>
+          <td class="actions">
+            <a class="button secondary small" href="{{ url_for('student_detail', student_id=student.id) }}">Details</a>
+            <a class="button secondary small" href="{{ url_for('edit_student', student_id=student.id) }}">Edit</a>
+            <form class="inline" method="post" action="{{ url_for('delete_student', student_id=student.id) }}" onsubmit="return confirm('Delete this student and their records?')">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
+              <button class="button danger small" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="6">
+            <div class="quick-forms">
+              <form class="quick-form" method="post" action="{{ url_for('record_attendance', student_id=student.id) }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
+                <input type="hidden" name="return_to" value="dashboard">
+                <h3>Attendance</h3>
+                <div class="field"><label for="attendance-date-{{ student.id }}">Date</label><input id="attendance-date-{{ student.id }}" name="date" type="date" required value="{{ today }}"></div>
+                <div class="field"><label for="attendance-status-{{ student.id }}">Status</label><select id="attendance-status-{{ student.id }}" name="status"><option value="present">Present</option><option value="absent">Absent</option></select></div>
+                <button class="button small" type="submit">Save attendance</button>
+              </form>
+              <form class="quick-form" method="post" action="{{ url_for('add_marks', student_id=student.id) }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
+                <input type="hidden" name="return_to" value="dashboard">
+                <h3>Marks</h3>
+                <div class="grid">
+                  <div class="field"><label for="subject-{{ student.id }}">Subject</label><input id="subject-{{ student.id }}" name="subject" required></div>
+                  <div class="field"><label for="exam-date-{{ student.id }}">Exam date</label><input id="exam-date-{{ student.id }}" name="exam_date" type="date" required value="{{ today }}"></div>
+                  <div class="field"><label for="score-{{ student.id }}">Score</label><input id="score-{{ student.id }}" name="score" type="number" min="0" step="any" required></div>
+                  <div class="field"><label for="max-score-{{ student.id }}">Out of</label><input id="max-score-{{ student.id }}" name="max_score" type="number" min="0.01" step="any" required></div>
+                </div>
+                <button class="button small" type="submit">Save marks</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="muted">{% if query %}No students match “{{ query }}”.{% else %}No students yet. Add the first student to get started.{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="count">Showing {{ students|length }} of {{ total_students }} students</p>
+</section>
+{% endblock %}

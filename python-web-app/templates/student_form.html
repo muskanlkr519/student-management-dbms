@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if student else 'Add' }} student | Student Management{% endblock %}
+{% block content %}
+<div class="top"><div><h1>{{ 'Edit student' if student else 'Add student' }}</h1><p>Enter the student's details below.</p></div></div>
+<section class="card">
+  <form method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
+    <div class="grid">
+      <div class="field"><label for="name">Full name *</label><input id="name" name="name" required value="{{ request.form.get('name', student.name if student else '') }}"></div>
+      <div class="field"><label for="roll_no">Roll number *</label><input id="roll_no" name="roll_no" required value="{{ request.form.get('roll_no', student.roll_no if student else '') }}"></div>
+      <div class="field"><label for="branch">Branch *</label><input id="branch" name="branch" required placeholder="e.g. Computer Science" value="{{ request.form.get('branch', student.branch if student else '') }}"></div>
+      <div class="field"><label for="semester">Semester *</label><input id="semester" name="semester" required placeholder="e.g. 3rd" value="{{ request.form.get('semester', student.semester if student else '') }}"></div>
+      <div class="field"><label for="class_name">Class / Section</label><input id="class_name" name="class_name" value="{{ request.form.get('class_name', student.class_name if student else '') }}"></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ request.form.get('email', student.email if student else '') }}"></div>
+      <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" value="{{ request.form.get('phone', student.phone if student else '') }}"></div>
+    </div>
+    <button class="button" type="submit">Save student</button>
+    <a class="button secondary" href="{{ url_for('dashboard') }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

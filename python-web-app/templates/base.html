@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Student Management{% endblock %}</title>
+  <style>
+    :root { color-scheme: light; --ink:#17243a; --muted:#718096; --blue:#315ee8; --line:#e6eaf0; --bg:#f5f7fb; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 "Segoe UI",Arial,sans-serif; }
+    header { background:#fff; border-bottom:1px solid var(--line); }
+    .nav { max-width:1100px; margin:auto; padding:17px 24px; display:flex; justify-content:space-between; align-items:center; }
+    .brand { color:var(--ink); font-weight:750; font-size:18px; text-decoration:none; }
+    .wrap { max-width:1100px; margin:34px auto; padding:0 24px; }
+    h1 { font-size:27px; margin:0 0 5px; letter-spacing:-.4px; }
+    h2 { font-size:18px; margin:0 0 16px; }
+    p { color:var(--muted); margin:0; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:24px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:22px; margin-bottom:18px; box-shadow:0 2px 8px #1c2a4410; }
+    .button { display:inline-flex; border:0; border-radius:8px; padding:10px 15px; background:var(--blue); color:white; text-decoration:none; font-weight:650; cursor:pointer; font:inherit; }
+    .button.secondary { background:#edf1fb; color:#2747a6; }
+    .button.danger { background:#fff0f0; color:#ba3434; }
+    .button.small { padding:7px 10px; font-size:13px; }
+    form.inline { display:inline; }
+    .toolbar { display:flex; gap:9px; align-items:center; }
+    input, select { width:100%; border:1px solid #dce2eb; border-radius:8px; padding:10px 12px; font:inherit; background:white; }
+    label { display:block; font-size:13px; font-weight:650; margin:0 0 6px; }
+    .field { margin-bottom:15px; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .search { display:flex; gap:10px; }
+    .search input { max-width:360px; }
+    table { border-collapse:collapse; width:100%; }
+    th, td { padding:12px 10px; border-bottom:1px solid var(--line); text-align:left; }
+    th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.4px; }
+    td.actions { white-space:nowrap; }
+    .count { color:var(--muted); font-size:13px; margin:14px 0 0; }
+    .flash { padding:12px 15px; border-radius:8px; margin-bottom:15px; }
+    .flash.success { background:#e9f8ef; color:#17683a; }
+    .flash.error { background:#fff0f0; color:#a62929; }
+    .stat { display:flex; gap:10px; align-items:baseline; }
+    .stat strong { font-size:24px; }
+    .muted { color:var(--muted); }
+    .section-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    @media(max-width:700px) { .wrap {margin:20px auto;padding:0 14px}.nav{padding:14px}.top{align-items:flex-start;flex-direction:column}.grid{grid-template-columns:1fr}.table-scroll{overflow:auto}table{min-width:650px}.section-head{align-items:flex-start;flex-direction:column} }
+  </style>
+</head>
+<body>
+  <header><nav class="nav"><a class="brand" href="{{ url_for('student_dashboard') if session.get('role') == 'student' else url_for('dashboard') }}">Student Management</a>{% if session.get('user_id') %}<div class="toolbar"><span class="muted">Hi, {{ session.get('username') }}</span>{% if session.get('role') == 'teacher' %}<a class="button secondary small" href="{{ url_for('dashboard') }}">Dashboard</a><a class="button secondary small" href="{{ url_for('teacher_accounts') }}">Teachers</a>{% else %}<a class="button secondary small" href="{{ url_for('student_dashboard') }}">My records</a>{% endif %}<form class="inline" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}"><button class="button secondary small" type="submit">Log out</button></form></div>{% endif %}</nav></header>
+  <main class="wrap">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

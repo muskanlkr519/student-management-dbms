@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Create teacher account | Student Management{% endblock %}
+{% block content %}
+<section class="card" style="max-width:480px;margin:50px auto">
+  <h1>Create teacher account</h1>
+  <p style="margin:8px 0 22px">First-time setup: create the teacher account that manages the school records.</p>
+  <form method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
+    <div class="field"><label for="username">Username</label><input id="username" name="username" required minlength="3" autocomplete="username" value="{{ request.form.get('username', '') }}"></div>
+    <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required minlength="8" autocomplete="new-password"><p style="font-size:12px;margin-top:5px">Use at least 8 characters.</p></div>
+    <div class="field"><label for="confirm_password">Confirm password</label><input id="confirm_password" name="confirm_password" type="password" required minlength="8" autocomplete="new-password"></div>
+    <button class="button" type="submit">Create account</button>
+  </form>
+</section>
+{% endblock %}

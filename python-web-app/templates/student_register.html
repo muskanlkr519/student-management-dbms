@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Student registration | Student Management{% endblock %}
+{% block content %}
+<section class="card" style="max-width:480px;margin:45px auto">
+  <h1>Student registration</h1>
+  <p style="margin:8px 0 22px">Register using the roll number your teacher assigned. It can only be linked to one account.</p>
+  <form method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
+    <div class="field"><label for="roll_no">School roll number</label><input id="roll_no" name="roll_no" required autocomplete="off" value="{{ request.form.get('roll_no', '') }}"></div>
+    <div class="field"><label for="enrollment_code">One-time registration code</label><input id="enrollment_code" name="enrollment_code" required autocomplete="off"><p style="font-size:12px;margin-top:5px">Ask your teacher for this private code.</p></div>
+    <div class="field"><label for="username">Choose a username</label><input id="username" name="username" required minlength="3" autocomplete="username" value="{{ request.form.get('username', '') }}"></div>
+    <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required minlength="8" autocomplete="new-password"><p style="font-size:12px;margin-top:5px">Use at least 8 characters.</p></div>
+    <div class="field"><label for="confirm_password">Confirm password</label><input id="confirm_password" name="confirm_password" type="password" required minlength="8" autocomplete="new-password"></div>
+    <button class="button" type="submit">Create student account</button>
+    <a class="button secondary" href="{{ url_for('login') }}">Back to login</a>
+  </form>
+</section>
+{% endblock %}

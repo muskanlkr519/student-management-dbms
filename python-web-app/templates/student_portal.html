@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}My records | Student Management{% endblock %}
+{% block content %}
+<div class="top">
+  <div><h1>My student records</h1><p>{{ student.name }} · Roll {{ student.roll_no }} · {{ student.branch or 'Branch not set' }} · Semester {{ student.semester or '—' }}</p></div>
+</div>
+<section class="card">
+  <div class="section-head"><div><h2>Attendance</h2><p>Your attendance record.</p></div><div class="stat"><strong>{{ attendance_percentage|round(1) }}%</strong><span class="muted">{{ present_attendance }} / {{ total_attendance }} present</span></div></div>
+  <div class="table-scroll"><table><thead><tr><th>Date</th><th>Status</th></tr></thead><tbody>
+    {% for row in attendance %}<tr><td>{{ row.date }}</td><td>{{ 'Present' if row.present else 'Absent' }}</td></tr>
+    {% else %}<tr><td colspan="2" class="muted">No attendance recorded.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+<section class="card">
+  <h2>My marks</h2>
+  <div class="table-scroll"><table><thead><tr><th>Subject</th><th>Score</th><th>Percentage</th><th>Exam date</th></tr></thead><tbody>
+    {% for mark in marks %}<tr><td>{{ mark.subject }}</td><td>{{ mark.score }}/{{ mark.max_score }}</td><td>{{ (mark.score / mark.max_score * 100)|round(1) }}%</td><td>{{ mark.exam_date }}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">No marks recorded.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

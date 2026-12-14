@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ student.name }} | Student Management{% endblock %}
+{% block content %}
+<div class="top">
+  <div><h1>{{ student.name }}</h1><p>Roll {{ student.roll_no }} · {{ student.branch or 'Branch not set' }} · Semester {{ student.semester or '—' }}{% if student.class_name %} · Class {{ student.class_name }}{% endif %}{% if student.email %} · {{ student.email }}{% endif %}</p></div>
+  <div class="toolbar"><a class="button secondary" href="{{ url_for('edit_student', student_id=student.id) }}">Edit profile</a><a class="button secondary" href="{{ url_for('dashboard') }}">All students</a></div>
+</div>
+<section class="card">
+  <div class="section-head"><div><h2>Attendance</h2><p>Update a date's status; saving again replaces its previous status.</p></div><div class="stat"><strong>{{ attendance_percentage|round(1) }}%</strong><span class="muted">{{ present_attendance }} / {{ total_attendance }} present</span></div></div>
+  <form method="post" action="{{ url_for('record_attendance', student_id=student.id) }}" class="grid" style="align-items:end">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
+    <div class="field"><label for="date">Date</label><input id="date" name="date" type="date" required value="{{ today }}"></div>
+    <div class="field"><label for="status">Status</label><select id="status" name="status"><option value="present">Present</option><option value="absent">Absent</option></select></div>
+    <div class="field"><button class="button" type="submit">Save attendance</button></div>
+  </form>
+  <div class="table-scroll"><table><thead><tr><th>Date</th><th>Status</th></tr></thead><tbody>
+    {% for row in attendance %}<tr><td>{{ row.date }}</td><td>{{ 'Present' if row.present else 'Absent' }}</td></tr>
+    {% else %}<tr><td colspan="2" class="muted">No attendance recorded.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+<section class="card">
+  <h2>Marks</h2>
+  <form method="post" action="{{ url_for('add_marks', student_id=student.id) }}" class="grid" style="align-items:end">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
+    <div class="field"><label for="subject">Subject</label><input id="subject" name="subject" required></div>
+    <div class="field"><label for="exam_date">Exam date</label><input id="exam_date" name="exam_date" type="date" required value="{{ today }}"></div>
+    <div class="field"><label for="score">Score</label><input id="score" name="score" type="number" min="0" step="any" required></div>
+    <div class="field"><label for="max_score">Maximum score</label><input id="max_score" name="max_score" type="number" min="0.01" step="any" required></div>
+    <div class="field"><button class="button" type="submit">Add marks</button></div>
+  </form>
+  <div class="table-scroll"><table><thead><tr><th>Subject</th><th>Score</th><th>Percentage</th><th>Exam date</th></tr></thead><tbody>
+    {% for mark in marks %}<tr><td>{{ mark.subject }}</td><td>{{ mark.score }}/{{ mark.max_score }}</td><td>{{ (mark.score / mark.max_score * 100)|round(1) }}%</td><td>{{ mark.exam_date }}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">No marks recorded.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

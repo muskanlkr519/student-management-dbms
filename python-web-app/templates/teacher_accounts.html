@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Teacher accounts | Student Management{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Teacher accounts</h1><p>Create separate login accounts for teachers.</p></div></div>
+<section class="card" style="max-width:580px">
+  <h2>Add teacher</h2>
+  <form method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
+    <div class="grid">
+      <div class="field"><label for="username">Username</label><input id="username" name="username" required minlength="3" autocomplete="off"></div>
+      <div class="field"><label for="password">Temporary password</label><input id="password" name="password" type="password" required minlength="8" autocomplete="new-password"></div>
+    </div>
+    <button class="button" type="submit">Create teacher account</button>
+  </form>
+</section>
+<section class="card">
+  <h2>Teacher accounts</h2>
+  <div class="table-scroll"><table><thead><tr><th>Username</th><th>Role</th></tr></thead><tbody>
+    {% for teacher in teachers %}<tr><td>{{ teacher.username }}</td><td>Teacher</td></tr>
+    {% else %}<tr><td colspan="2" class="muted">No teacher accounts.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+<section class="card">
+  <h2>Student registration codes</h2>
+  <p style="margin-bottom:14px">Give each code privately to the matching student. Codes work once and expire after registration.</p>
+  <div class="table-scroll"><table><thead><tr><th>Student</th><th>Roll number</th><th>Branch</th><th>Semester</th><th>Account</th><th>Action</th></tr></thead><tbody>
+    {% for student in students %}<tr>
+      <td>{{ student.name }}</td><td>{{ student.roll_no }}</td><td>{{ student.branch or '—' }}</td><td>{{ student.semester or '—' }}</td>
+      <td>{{ 'Registered' if student.account_registered else 'Not registered' }}</td>
+      <td>{% if not student.account_registered %}<form method="post" action="{{ url_for('create_student_registration_code', student_id=student.id) }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}"><button class="button secondary small" type="submit">Generate one-time code</button></form>{% else %}<span class="muted">—</span>{% endif %}</td>
+    </tr>{% else %}<tr><td colspan="6" class="muted">Add students before generating registration codes.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Log in | Student Management{% endblock %}
+{% block content %}
+<section class="card" style="max-width:440px;margin:55px auto">
+  <h1>Welcome back</h1>
+  <p style="margin:8px 0 22px">Choose your account type to continue.</p>
+  <form method="post">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token_value }}">
+    <div class="field"><label for="account_type">Login as</label><select id="account_type" name="account_type"><option value="teacher" {% if request.form.get('account_type', 'teacher') == 'teacher' %}selected{% endif %}>Teacher</option><option value="student" {% if request.form.get('account_type') == 'student' %}selected{% endif %}>Student</option></select></div>
+    <div class="field"><label for="username">Username</label><input id="username" name="username" required autocomplete="username" autofocus value="{{ request.form.get('username', '') }}"></div>
+    <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password"></div>
+    <button class="button" type="submit">Log in</button>
+  </form>
+  <p style="margin-top:18px">Student new here? <a href="{{ url_for('student_register') }}">Register with your roll number</a>.</p>
+</section>
+{% endblock %}
